@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "none",
+    "lib": ["ES2022"],
+    "types": [],
+    "outFile": "build/core.js",
+    "strict": true,
+    "noEmitOnError": true
+  },
+  "files": ["src/core.ts"]
+}

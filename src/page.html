@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TempoSlide · Latihan presentasi</title>
+  <style>/*__STYLE__*/</style>
+</head>
+<body>
+  <header class="mast">
+    <div class="frame mast-inner">
+      <span class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>TempoSlide</span>
+      <span class="mast-note">Latihan presentasi offline</span>
+    </div>
+  </header>
+
+  <main class="frame">
+    <div id="draft">
+      <header class="heading">
+        <div>
+          <h1>Latih tempo presentasimu</h1>
+          <p>Siapkan naskah per slide dan bandingkan durasi bicara dengan waktumu.</p>
+        </div>
+        <button id="demo" class="outline" type="button">Muat contoh fiktif</button>
+      </header>
+
+      <div class="draft-grid">
+        <section class="plan" aria-labelledby="plan-heading">
+          <div class="section-head">
+            <div><h2 id="plan-heading">Susunan slide</h2><p id="plan-meta">Belum ada slide</p></div>
+            <button id="add" class="outline" type="button">Tambah slide</button>
+          </div>
+          <p id="plan-empty" class="empty-plan">Tambahkan judul, target, dan naskah untuk slide pertama.</p>
+          <ol id="plan-list" class="plan-list"></ol>
+        </section>
+
+        <section class="draft-preview" aria-labelledby="preview-label">
+          <div class="preview-top">
+            <span id="preview-label">Pratinjau naskah</span>
+            <span id="preview-target">—</span>
+          </div>
+          <h2 id="preview-title">Belum ada naskah</h2>
+          <p id="preview-script">Naskah slide yang dipilih akan tampil di sini.</p>
+          <div class="draft-actions">
+            <button id="edit" class="outline" type="button" hidden>Ubah slide</button>
+            <button id="start" class="primary" type="button" disabled>Mulai latihan</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section id="live" aria-labelledby="live-heading" hidden>
+      <header class="heading">
+        <div>
+          <h1 id="live-heading">Latihan presentasi</h1>
+          <p>Beralih slide saat kamu siap. Timer terus berjalan jika target terlampaui.</p>
+        </div>
+        <button id="finish" class="outline" type="button">Akhiri latihan</button>
+      </header>
+      <div class="live-grid">
+        <aside class="run-list" aria-labelledby="run-list-heading">
+          <div class="section-head"><div><h2 id="run-list-heading">Urutan slide</h2><p id="run-meta"></p></div></div>
+          <ol id="live-list" class="live-list"></ol>
+          <div class="run-total">
+            <span>Total aktif</span><strong id="total-clock">00:00</strong>
+          </div>
+        </aside>
+
+        <div class="rehearsal">
+          <div class="rehearsal-top">
+            <div><span id="slide-position"></span><h2 id="stage-title"></h2></div>
+            <div class="timer">
+              <span id="timer-state"></span>
+              <time id="slide-clock">00:00</time>
+            </div>
+          </div>
+          <div id="script-pane" class="script-pane" role="region" aria-label="Naskah slide" tabindex="0">
+            <p id="stage-script"></p>
+          </div>
+          <div class="target">
+            <label for="budget-progress" id="budget-label"></label>
+            <progress id="budget-progress" value="0" max="1"></progress>
+          </div>
+          <div class="nav-buttons">
+            <button id="previous" class="stage-outline" type="button">Sebelumnya</button>
+            <button id="toggle" class="primary" type="button">Jeda</button>
+            <button id="next" class="stage-outline" type="button">Berikutnya</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="report" aria-labelledby="report-heading" hidden>
+      <header class="heading">
+        <div><h1 id="report-heading">Rekap latihan</h1><p id="report-caption"></p></div>
+        <button id="download" class="primary" type="button">Unduh CSV</button>
+      </header>
+      <div class="report-total">
+        <p id="actual-total"></p><p id="target-total"></p>
+      </div>
+      <div class="result-scroll" role="region" aria-label="Rincian durasi per slide" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Slide</th><th scope="col">Target</th><th scope="col">Aktual</th><th scope="col">Status</th></tr></thead>
+          <tbody id="report-rows"></tbody>
+        </table>
+      </div>
+      <div class="report-actions">
+        <button id="edit-plan" class="outline" type="button">Kembali ke naskah</button>
+        <button id="repeat" class="outline" type="button">Latihan ulang</button>
+      </div>
+    </section>
+
+    <p id="save-note" class="notice" data-kind="warning" role="status" hidden></p>
+    <p id="notice" class="notice" role="status" aria-live="polite"></p>
+  </main>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="slide-form" novalidate>
+      <h2 id="editor-title">Tambah slide</h2>
+      <label for="title">Judul slide
+        <input id="title" maxlength="75" required autofocus>
+      </label>
+      <label for="seconds">Target waktu (detik)
+        <input id="seconds" type="number" min="1" max="3600" step="1" required inputmode="numeric">
+      </label>
+      <label for="script">Naskah
+        <textarea id="script" rows="6" maxlength="6000" placeholder="Tulis penjelasan yang ingin kamu latih."></textarea>
+      </label>
+      <p id="form-error" class="form-error" role="alert" hidden></p>
+      <div class="dialog-buttons">
+        <button id="delete" class="delete" type="button" hidden>Hapus slide</button>
+        <div>
+          <button id="cancel" class="outline" type="button">Batal</button>
+          <button class="primary" type="submit">Simpan slide</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+/*__CORE__*/
+/*__APP__*/
+  </script>
+</body>
+</html>

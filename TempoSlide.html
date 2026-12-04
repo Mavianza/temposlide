@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TempoSlide · Latihan presentasi</title>
+  <style>:root {
+  color-scheme: light;
+  --paper: #f3efe6;
+  --white: #fffdf7;
+  --ink: #172d39;
+  --navy: #162b36;
+  --mat: #203943;
+  --muted: #50605f;
+  --line: #c8d0c3;
+  --green: #196047;
+  --mint: #dcefe0;
+  --warm: #913c23;
+  --warning: #f8e7d6;
+  font: 16px/1.45 "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body, h1, h2, h3, p, ol { margin: 0; }
+.frame { width: min(1136px, calc(100% - 52px)); margin: 0 auto; }
+main { padding-bottom: 22px; }
+button, textarea, input { font: inherit; }
+button, input, textarea { border-radius: 5px; }
+button { min-height: 43px; padding: 7px 13px; font-size: .88rem; font-weight: 700; cursor: pointer; }
+button:disabled { cursor: default; opacity: .58; }
+:where(button, input, textarea, [tabindex]):focus-visible { outline: 3px solid #208567; outline-offset: 3px; }
+.outline { background: var(--white); border: 1px solid #869b8f; color: #234b3d; }
+.outline:not(:disabled):hover { background: var(--mint); }
+.primary { color: #fff; background: var(--green); border: 1px solid var(--green); }
+.primary:not(:disabled):hover { background: #104a36; }
+
+.mast { background: var(--navy); color: #f8f6eb; }
+.mast-inner { min-height: 58px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.brand { display: flex; gap: 9px; align-items: center; font-weight: 750; font-size: 1.13rem; }
+.brand-mark { width: 22px; height: 19px; display: inline-flex; justify-content: center; align-items: end; gap: 3px; color: #b5dcc6; }
+.brand-mark i { width: 4px; height: 45%; background: currentColor; border-radius: 1px; }
+.brand-mark i:nth-child(2) { height: 70%; }
+.brand-mark i:nth-child(3) { height: 100%; }
+.mast-note { text-align: right; font-size: .83rem; color: #d4e1dd; }
+.heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin: 26px 0 20px; }
+.heading > button { flex: none; }
+h1 { font: 620 clamp(2.0rem, 4vw, 3.3rem)/1.07 Georgia, "Times New Roman", serif; letter-spacing: -.05em; }
+.heading p { color: var(--muted); margin-top: 7px; font-size: .92rem; }
+h2 { line-height: 1.24; }
+.draft-grid, .live-grid { display: grid; grid-template-columns: minmax(255px, 31fr) minmax(0, 69fr); gap: 17px; align-items: start; }
+.plan, .run-list { min-width: 0; border-block: 1px solid #adbcae; background: var(--white); }
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding: 12px 13px; border-bottom: 1px solid var(--line); }
+.section-head h2 { font-size: 1.06rem; }
+.section-head p { color: var(--muted); font-size: .79rem; margin-top: 3px; }
+.section-head button { flex: none; }
+.empty-plan { padding: 18px 13px; color: var(--muted); font-size: .9rem; }
+.plan-list, .live-list { padding: 0; list-style: none; max-height: min(55vh, 460px); overflow: auto; }
+.plan-list li + li, .live-list li + li { border-top: 1px solid #dce1d6; }
+.plan-list li { display: flex; align-items: center; }
+.plan-item, .live-item {
+  border: 0; border-radius: 0; background: transparent; text-align: left; color: var(--ink);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; width: 100%;
+  padding: 10px 13px; font-size: .86rem; overflow-wrap: anywhere;
+}
+.plan-item:hover, .live-item:hover { background: #edf1e7; }
+.plan-item[aria-current="true"], .live-item[aria-current="step"] { background: #e0efe2; }
+.plan-item span:last-child, .live-item span:last-child { color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plan-item:focus-visible, .live-item:focus-visible { outline-offset: -3px; }
+.move { display: flex; margin-right: 7px; flex: none; }
+.move button { min-height: 36px; min-width: 34px; padding: 3px; background: transparent; border: 0; color: #205742; font-size: .85rem; }
+.move button:not(:disabled):hover { background: var(--mint); }
+.draft-preview { border: 1px solid #aebcaf; background: var(--white); min-width: 0; border-radius: 6px; }
+.preview-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 16px; background: #e6ebde; border-radius: 5px 5px 0 0; color: var(--muted); font-size: .82rem; font-weight: 650; }
+.draft-preview h2 { padding: 13px 16px 6px; font: 630 1.55rem/1.25 Georgia, serif; overflow-wrap: anywhere; }
+#preview-script { padding: 0 16px 13px; min-height: 108px; max-height: 220px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: #344b4b; }
+.draft-actions, .report-actions { display: flex; justify-content: space-between; gap: 9px; padding: 12px 16px; border-top: 1px solid var(--line); }
+#start { margin-left: auto; }
+
+.run-total { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; border-top: 1px solid var(--line); background: #e8ede2; padding: 10px 13px; }
+.run-total span { color: var(--muted); font-size: .84rem; }
+.run-total strong { font-size: 1.23rem; font-variant-numeric: tabular-nums; }
+.rehearsal { min-width: 0; border-radius: 7px; background: var(--mat); color: #fcfbf2; border: 1px solid var(--navy); }
+.rehearsal-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 13px; padding: 13px 16px; background: var(--navy); border-radius: 6px 6px 0 0; }
+.rehearsal-top > div:first-child { min-width: 0; }
+#slide-position, #timer-state { color: #c4d7d6; font-size: .8rem; }
+#stage-title { font-size: clamp(1.09rem, 2vw, 1.5rem); overflow-wrap: anywhere; }
+.timer { flex: none; text-align: right; }
+#slide-clock { display: block; font-size: clamp(1.55rem, 4vw, 2.45rem); line-height: 1.05; font-weight: 710; font-variant-numeric: tabular-nums; }
+.script-pane { min-height: 154px; max-height: clamp(154px, 36vh, 340px); overflow: auto; padding: 16px clamp(16px, 2.6vw, 27px); }
+.script-pane:focus-visible { outline-color: #c2edcf; outline-offset: -4px; }
+.script-pane p { max-width: 48ch; font: 430 clamp(1.25rem, 2.35vw, 1.95rem)/1.4 Georgia, serif; white-space: pre-wrap; overflow-wrap: anywhere; }
+.target { display: grid; gap: 5px; padding: 10px 16px; border-top: 1px solid #526b70; }
+.target label { color: #dce8e5; font-size: .81rem; }
+.target[data-over="true"] label { color: #ffdcb7; }
+.target progress { accent-color: #9ad1ad; width: 100%; height: 10px; }
+.target[data-over="true"] progress { accent-color: #ffcc9a; }
+.nav-buttons { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1fr); gap: 8px; padding: 2px 16px 13px; }
+.stage-outline { background: #29464c; color: #f4f7ea; border: 1px solid #819b9c; }
+.stage-outline:not(:disabled):hover { background: #3b5c60; }
+.nav-buttons .primary { background: #bddec5; color: #143c2d; border-color: #bddec5; }
+.nav-buttons .primary:not(:disabled):hover { background: #d8f0da; }
+.nav-buttons button:focus-visible { outline-color: #e3f6e4; }
+
+.report-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; padding: 13px 15px; background: var(--mint); border-block: 1px solid #a6bdb0; }
+#actual-total { font-size: 1.25rem; font-weight: 750; }
+#target-total { font-size: .87rem; color: var(--muted); }
+.result-scroll { overflow: auto; background: var(--white); }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: .88rem; }
+td, th { padding: 10px 14px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+thead th { background: #e9eee4; }
+tbody th { font-weight: 650; min-width: 110px; }
+td { font-variant-numeric: tabular-nums; }
+tr.over td:last-child { color: var(--warm); font-weight: 700; }
+.report-actions { padding-inline: 0; border: 0; justify-content: flex-start; flex-wrap: wrap; }
+.notice { margin-top: 13px; font-size: .86rem; color: var(--muted); }
+.notice:empty { display: none; }
+.notice[data-kind="warning"] { padding: 7px 9px; color: var(--warm); background: var(--warning); }
+
+dialog { width: min(545px, calc(100% - 28px)); padding: 17px; border: 1px solid #8da69a; border-radius: 8px; color: var(--ink); background: var(--white); }
+dialog::backdrop { background: #142938a6; }
+#slide-form { display: grid; gap: 11px; }
+#slide-form label { display: grid; gap: 4px; font-size: .88rem; font-weight: 680; }
+#slide-form :is(input, textarea) { border: 1px solid #94a79f; padding: 8px; color: var(--ink); background: #fff; min-width: 0; }
+#seconds { max-width: 170px; }
+#script { resize: vertical; }
+.form-error { color: var(--warm); font-weight: 650; font-size: .84rem; }
+.dialog-buttons { display: flex; gap: 8px; justify-content: space-between; flex-wrap: wrap; align-items: center; }
+.dialog-buttons > div { margin-left: auto; display: flex; gap: 7px; }
+.delete { background: var(--warning); color: var(--warm); border: 1px solid #c18c73; }
+
+@media (max-width: 720px) {
+  .frame { width: calc(100% - 30px); }
+  .heading { align-items: flex-start; flex-direction: column; margin-top: 20px; gap: 9px; }
+  .draft-grid, .live-grid { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+  .rehearsal { grid-row: 1; }
+  .live-list, .plan-list { max-height: 280px; }
+  .nav-buttons { padding-inline: 9px; gap: 5px; }
+  .nav-buttons button { padding-inline: 4px; font-size: .76rem; }
+  .rehearsal-top { padding-inline: 12px; }
+  td, th { padding: 8px 6px; font-size: .78rem; }
+}</style>
+</head>
+<body>
+  <header class="mast">
+    <div class="frame mast-inner">
+      <span class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>TempoSlide</span>
+      <span class="mast-note">Latihan presentasi offline</span>
+    </div>
+  </header>
+
+  <main class="frame">
+    <div id="draft">
+      <header class="heading">
+        <div>
+          <h1>Latih tempo presentasimu</h1>
+          <p>Siapkan naskah per slide dan bandingkan durasi bicara dengan waktumu.</p>
+        </div>
+        <button id="demo" class="outline" type="button">Muat contoh fiktif</button>
+      </header>
+
+      <div class="draft-grid">
+        <section class="plan" aria-labelledby="plan-heading">
+          <div class="section-head">
+            <div><h2 id="plan-heading">Susunan slide</h2><p id="plan-meta">Belum ada slide</p></div>
+            <button id="add" class="outline" type="button">Tambah slide</button>
+          </div>
+          <p id="plan-empty" class="empty-plan">Tambahkan judul, target, dan naskah untuk slide pertama.</p>
+          <ol id="plan-list" class="plan-list"></ol>
+        </section>
+
+        <section class="draft-preview" aria-labelledby="preview-label">
+          <div class="preview-top">
+            <span id="preview-label">Pratinjau naskah</span>
+            <span id="preview-target">—</span>
+          </div>
+          <h2 id="preview-title">Belum ada naskah</h2>
+          <p id="preview-script">Naskah slide yang dipilih akan tampil di sini.</p>
+          <div class="draft-actions">
+            <button id="edit" class="outline" type="button" hidden>Ubah slide</button>
+            <button id="start" class="primary" type="button" disabled>Mulai latihan</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section id="live" aria-labelledby="live-heading" hidden>
+      <header class="heading">
+        <div>
+          <h1 id="live-heading">Latihan presentasi</h1>
+          <p>Beralih slide saat kamu siap. Timer terus berjalan jika target terlampaui.</p>
+        </div>
+        <button id="finish" class="outline" type="button">Akhiri latihan</button>
+      </header>
+      <div class="live-grid">
+        <aside class="run-list" aria-labelledby="run-list-heading">
+          <div class="section-head"><div><h2 id="run-list-heading">Urutan slide</h2><p id="run-meta"></p></div></div>
+          <ol id="live-list" class="live-list"></ol>
+          <div class="run-total">
+            <span>Total aktif</span><strong id="total-clock">00:00</strong>
+          </div>
+        </aside>
+
+        <div class="rehearsal">
+          <div class="rehearsal-top">
+            <div><span id="slide-position"></span><h2 id="stage-title"></h2></div>
+            <div class="timer">
+              <span id="timer-state"></span>
+              <time id="slide-clock">00:00</time>
+            </div>
+          </div>
+          <div id="script-pane" class="script-pane" role="region" aria-label="Naskah slide" tabindex="0">
+            <p id="stage-script"></p>
+          </div>
+          <div class="target">
+            <label for="budget-progress" id="budget-label"></label>
+            <progress id="budget-progress" value="0" max="1"></progress>
+          </div>
+          <div class="nav-buttons">
+            <button id="previous" class="stage-outline" type="button">Sebelumnya</button>
+            <button id="toggle" class="primary" type="button">Jeda</button>
+            <button id="next" class="stage-outline" type="button">Berikutnya</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="report" aria-labelledby="report-heading" hidden>
+      <header class="heading">
+        <div><h1 id="report-heading">Rekap latihan</h1><p id="report-caption"></p></div>
+        <button id="download" class="primary" type="button">Unduh CSV</button>
+      </header>
+      <div class="report-total">
+        <p id="actual-total"></p><p id="target-total"></p>
+      </div>
+      <div class="result-scroll" role="region" aria-label="Rincian durasi per slide" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Slide</th><th scope="col">Target</th><th scope="col">Aktual</th><th scope="col">Status</th></tr></thead>
+          <tbody id="report-rows"></tbody>
+        </table>
+      </div>
+      <div class="report-actions">
+        <button id="edit-plan" class="outline" type="button">Kembali ke naskah</button>
+        <button id="repeat" class="outline" type="button">Latihan ulang</button>
+      </div>
+    </section>
+
+    <p id="save-note" class="notice" data-kind="warning" role="status" hidden></p>
+    <p id="notice" class="notice" role="status" aria-live="polite"></p>
+  </main>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="slide-form" novalidate>
+      <h2 id="editor-title">Tambah slide</h2>
+      <label for="title">Judul slide
+        <input id="title" maxlength="75" required autofocus>
+      </label>
+      <label for="seconds">Target waktu (detik)
+        <input id="seconds" type="number" min="1" max="3600" step="1" required inputmode="numeric">
+      </label>
+      <label for="script">Naskah
+        <textarea id="script" rows="6" maxlength="6000" placeholder="Tulis penjelasan yang ingin kamu latih."></textarea>
+      </label>
+      <p id="form-error" class="form-error" role="alert" hidden></p>
+      <div class="dialog-buttons">
+        <button id="delete" class="delete" type="button" hidden>Hapus slide</button>
+        <div>
+          <button id="cancel" class="outline" type="button">Batal</button>
+          <button class="primary" type="submit">Simpan slide</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+"use strict";
+const TempoCore = (() => {
+    const MAX_SLIDES = 24;
+    const MAX_TARGET_SECONDS = 3600;
+    const MAX_DURATION = Math.floor(Number.MAX_SAFE_INTEGER / MAX_SLIDES);
+    function record(value) {
+        if (!value || typeof value !== 'object' || Array.isArray(value)) {
+            throw new Error('Simpanan memiliki format yang tidak dikenal.');
+        }
+        return value;
+    }
+    function validateSlide(value) {
+        const { title, target, script } = record(value);
+        if (typeof title !== 'string' || !title.trim() || title.trim().length > 75 || /[\u0000-\u001f]/.test(title)) {
+            throw new Error('Judul wajib berisi 1–75 karakter pada satu baris.');
+        }
+        if (typeof target !== 'number' || !Number.isInteger(target) || target < 1 || target > MAX_TARGET_SECONDS) {
+            throw new Error('Target harus bilangan bulat 1–3.600 detik.');
+        }
+        if (typeof script !== 'string' || script.length > 6000 || /\u0000/.test(script)) {
+            throw new Error('Naskah harus berisi paling banyak 6.000 karakter.');
+        }
+        return { title: title.trim(), target, script: script.trim() };
+    }
+    function validateCheckpoint(value, count) {
+        const { phase, index, spent } = record(value);
+        if ((phase !== 'paused' && phase !== 'finished') ||
+            typeof index !== 'number' || !Number.isInteger(index) || index < 0 || index >= count ||
+            !Array.isArray(spent) || spent.length !== count ||
+            spent.some(t => !Number.isSafeInteger(t) || t < 0 || t > MAX_DURATION)) {
+            throw new Error('Waktu latihan tersimpan tidak cocok dengan daftar slide.');
+        }
+        return { phase, index, spent: spent.slice() };
+    }
+    function readSaved(value) {
+        const { version, slides, run } = record(value);
+        if (version !== 1 || !Array.isArray(slides) || slides.length > MAX_SLIDES) {
+            throw new Error('Versi simpanan atau jumlah slide tidak sesuai.');
+        }
+        const validated = slides.map(validateSlide);
+        return { slides: validated, run: run === null ? null : validateCheckpoint(run, validated.length) };
+    }
+    function stamp(raw) {
+        const now = Math.floor(raw);
+        if (!Number.isSafeInteger(now) || now < 0 || now > MAX_DURATION) {
+            throw new Error('Pembacaan jam latihan tidak valid.');
+        }
+        return now;
+    }
+    function begin(count, now) {
+        if (!Number.isInteger(count) || count < 1 || count > MAX_SLIDES) {
+            throw new Error('Untuk mulai, siapkan 1–24 slide.');
+        }
+        return { index: 0, phase: 'running', spent: Array(count).fill(0), anchor: stamp(now) };
+    }
+    function recover(checkpoint, now) {
+        return { ...validateCheckpoint(checkpoint, checkpoint.spent.length), anchor: stamp(now) };
+    }
+    function measure(run, raw) {
+        const result = run.spent.slice();
+        if (run.phase === 'running') {
+            result[run.index] += Math.max(0, stamp(raw) - run.anchor);
+        }
+        return result;
+    }
+    function checkpoint(run, now) {
+        return {
+            phase: run.phase === 'finished' ? 'finished' : 'paused',
+            index: run.index,
+            spent: measure(run, now)
+        };
+    }
+    function advance(run, event, raw) {
+        if (run.phase === 'finished')
+            return run;
+        const now = Math.max(run.anchor, stamp(raw));
+        if (event.type === 'resume') {
+            return run.phase === 'paused' ? { ...run, phase: 'running', anchor: now } : run;
+        }
+        if (event.type === 'pause') {
+            return run.phase === 'running' ? { ...checkpoint(run, now), anchor: now } : run;
+        }
+        if (event.type === 'finish') {
+            return { ...checkpoint(run, now), phase: 'finished', anchor: now };
+        }
+        if (event.type === 'move' && Number.isInteger(event.index) &&
+            event.index >= 0 && event.index < run.spent.length && event.index !== run.index) {
+            return { ...run, index: event.index, spent: measure(run, now), anchor: now };
+        }
+        return run;
+    }
+    const sum = (values) => values.reduce((total, value) => total + value, 0);
+    function stateText(actual, target) {
+        if (actual === 0)
+            return 'Belum tercatat';
+        if (actual > target * 1000)
+            return 'Lewat target';
+        if (actual === target * 1000)
+            return 'Tepat target';
+        return 'Di bawah target';
+    }
+    function csvField(value) {
+        const safe = /^[\s\uFEFF]*[=+@-]/u.test(value) ? "'" + value : value;
+        return /[",\n\r]/.test(safe) ? '"' + safe.replaceAll('"', '""') + '"' : safe;
+    }
+    function csv(slides, checkpoint) {
+        const report = validateCheckpoint(checkpoint, slides.length);
+        const rows = ['Slide,Judul,Target_detik,Aktual_ms,Selisih_ms,Status'];
+        for (const [i, slide] of slides.entries()) {
+            const actual = report.spent[i];
+            rows.push([i + 1, csvField(slide.title), slide.target, actual,
+                actual === 0 ? '' : actual - slide.target * 1000, stateText(actual, slide.target)].join(','));
+        }
+        return rows.join('\r\n') + '\r\n';
+    }
+    return Object.freeze({ MAX_SLIDES, validateSlide, readSaved, begin, recover, measure, checkpoint, advance, sum, stateText, csv });
+})();
+if (typeof module !== 'undefined')
+    module.exports = TempoCore;
+'use strict';
+
+(() => {
+  const {
+    MAX_SLIDES, validateSlide, readSaved, begin, recover, measure,
+    checkpoint, advance, stateText, sum, csv
+  } = TempoCore;
+  const byId = id => document.getElementById(id);
+  const time = () => performance.now();
+  const storageKey = 'temposlide.session.v1';
+  const eg = [
+    {
+      title: 'Pembukaan dan konteks',
+      target: 35,
+      script: 'Bayangkan kita akan menguji aplikasi perpustakaan kampus. Dua anggota tim bisa membaca skenario yang sama dan melakukan langkah yang berbeda.\n\nHari ini saya akan menjelaskan cara kami menyamakan langkah uji supaya hasilnya bisa dibandingkan.'
+    },
+    {
+      title: 'Satu skenario uji',
+      target: 50,
+      script: 'Ambil contoh fitur peminjaman. Kami mengawali dari kondisi yang jelas: buku tersedia, akun sudah masuk, dan belum mencapai batas pinjam.\n\nSetelah peminjaman berhasil, status buku dan daftar pinjaman harus berubah. Kami mencatat keduanya agar hasil dapat diperiksa ulang.'
+    },
+    {
+      title: 'Temuan dan penutup',
+      target: 35,
+      script: 'Dari latihan ini, kami menemukan bahwa kondisi awal sama pentingnya dengan langkah pengujian. Langkah tertulis saja masih bisa menghasilkan pengujian yang berbeda.\n\nSelanjutnya kami akan menambahkan skenario ketika buku sudah dipinjam.'
+    }
+  ];
+
+  let slides = [];
+  let run = null;
+  let selected = 0;
+  let editorIndex = null;
+  let lastStorage = null;
+  let storageBlocked = false;
+  let saveAfter = 0;
+  let lastReport = null;
+  let reportUrl = '';
+
+  function msg(text = '', kind = '') {
+    const notice = byId('notice');
+    notice.textContent = text;
+    notice.dataset.kind = kind;
+  }
+
+  function warnStorage(text = '') {
+    const note = byId('save-note');
+    note.textContent = text;
+    note.hidden = !text;
+  }
+
+  function persist(now = time()) {
+    saveAfter = now + 1000;
+    if (storageBlocked) return;
+    try {
+      const value = JSON.stringify({ version: 1, slides, run: run ? checkpoint(run, now) : null });
+      if (localStorage.getItem(storageKey) !== lastStorage) {
+        storageBlocked = true;
+        warnStorage('Simpanan berubah di tab lain. Latihan ini masih bisa diteruskan dan diunduh, tetapi tidak akan menimpa simpanan tab lain.');
+        return;
+      }
+      if (value !== lastStorage) localStorage.setItem(storageKey, value);
+      lastStorage = value;
+      warnStorage();
+    } catch {
+      warnStorage('Browser gagal menyimpan sesi. Halaman ini masih bisa dipakai. Unduh rekap sebelum menutupnya.');
+    }
+  }
+
+  function duration(milliseconds) {
+    const seconds = Math.floor(milliseconds / 1000);
+    const minutes = Math.floor(seconds / 60);
+    return String(minutes).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
+  }
+
+  function detail(milliseconds) {
+    return new Intl.NumberFormat('id-ID', { minimumFractionDigits: 3, maximumFractionDigits: 3 })
+      .format(milliseconds / 1000) + ' dtk';
+  }
+
+  function el(tag, value, className = '') {
+    const node = document.createElement(tag);
+    if (value !== undefined) node.textContent = value;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function draftSelection(index) {
+    selected = index;
+    renderDraft();
+    byId('plan-list').children[index].querySelector('.plan-item').focus();
+  }
+
+  function movePlan(index, offset) {
+    const other = index + offset;
+    if (run || other < 0 || other >= slides.length) return;
+    [slides[index], slides[other]] = [slides[other], slides[index]];
+    selected = other;
+    persist();
+    draftSelection(other);
+    msg('Urutan slide diubah.');
+  }
+
+  function renderDraft() {
+    const list = byId('plan-list');
+    const nodes = slides.map((slide, index) => {
+      const row = el('li');
+      const button = el('button', undefined, 'plan-item');
+      button.type = 'button';
+      button.setAttribute('aria-current', String(index === selected));
+      button.append(el('span', (index + 1) + '. ' + slide.title), el('span', duration(slide.target * 1000)));
+      button.addEventListener('click', () => draftSelection(index));
+      const controls = el('div', undefined, 'move');
+      for (const [offset, symbol, name] of [[-1, '↑', 'Naikkan'], [1, '↓', 'Turunkan']]) {
+        const move = el('button', symbol);
+        move.type = 'button';
+        move.setAttribute('aria-label', name + ' slide ' + (index + 1));
+        move.disabled = index + offset < 0 || index + offset >= slides.length;
+        move.addEventListener('click', () => movePlan(index, offset));
+        controls.append(move);
+      }
+      row.append(button, controls);
+      return row;
+    });
+    list.replaceChildren(...nodes);
+    const slide = slides[selected];
+    byId('plan-empty').hidden = slides.length > 0;
+    byId('plan-meta').textContent = slides.length > 0
+      ? slides.length + ' slide · target ' + duration(sum(slides.map(s => s.target)) * 1000)
+      : 'Belum ada slide';
+    byId('add').disabled = slides.length === MAX_SLIDES;
+    byId('edit').hidden = !slide;
+    byId('start').disabled = !slide;
+    byId('preview-target').textContent = slide ? 'Target ' + duration(slide.target * 1000) : '—';
+    byId('preview-title').textContent = slide?.title || 'Belum ada naskah';
+    byId('preview-script').textContent = slide ? slide.script || 'Slide ini tidak memiliki naskah.' :
+      'Naskah slide yang dipilih akan tampil di sini.';
+  }
+
+  function openEditor(index = null) {
+    if (run || (index === null && slides.length >= MAX_SLIDES)) return;
+    editorIndex = index;
+    const slide = slides[index];
+    byId('editor-title').textContent = slide ? 'Ubah slide ' + (index + 1) : 'Tambah slide';
+    byId('title').value = slide?.title ?? '';
+    byId('seconds').value = slide?.target ?? 45;
+    byId('script').value = slide?.script ?? '';
+    byId('form-error').hidden = true;
+    byId('delete').hidden = !slide;
+    byId('editor').showModal();
+    byId('title').focus();
+  }
+
+  let liveButtons = [];
+
+  function drawLive(now = time()) {
+    const list = byId('live-list');
+    liveButtons = slides.map((slide, index) => {
+      const item = el('li');
+      const button = el('button', undefined, 'live-item');
+      button.type = 'button';
+      button.setAttribute('aria-current', index === run.index ? 'step' : 'false');
+      button.append(el('span', (index + 1) + '. ' + slide.title), el('span', '00:00'));
+      button.addEventListener('click', () => {
+        act({ type: 'move', index });
+        liveButtons[index].focus();
+      });
+      item.append(button);
+      return button;
+    });
+    list.replaceChildren(...liveButtons.map(button => button.parentElement));
+    const slide = slides[run.index];
+    byId('run-meta').textContent = slides.length + ' slide · target ' +
+      duration(sum(slides.map(s => s.target)) * 1000);
+    byId('slide-position').textContent = 'Slide ' + (run.index + 1) + ' dari ' + slides.length;
+    byId('stage-title').textContent = slide.title;
+    byId('stage-script').textContent = slide.script || 'Slide ini tidak memiliki naskah.';
+    byId('script-pane').scrollTop = 0;
+    byId('timer-state').textContent = run.phase === 'running' ? 'Berjalan' : 'Dijeda';
+    byId('toggle').textContent = run.phase === 'running' ? 'Jeda' : 'Lanjutkan';
+    byId('previous').disabled = run.index === 0;
+    byId('next').disabled = run.index === slides.length - 1;
+    refresh(now);
+  }
+
+  function refresh(now) {
+    const elapsed = measure(run, now);
+    const actual = elapsed[run.index];
+    const target = slides[run.index].target * 1000;
+    byId('slide-clock').textContent = duration(actual);
+    byId('total-clock').textContent = duration(sum(elapsed));
+    const progress = byId('budget-progress');
+    progress.max = target;
+    progress.value = Math.min(actual, target);
+    progress.parentElement.dataset.over = String(actual > target);
+    const left = target - actual;
+    byId('budget-label').textContent = actual > target
+      ? 'Lewat target ' + duration(-left) + (left > -1000 ? ' (<1 dtk)' : '')
+      : (left === 0 ? 'Tepat target ' : 'Target ') + duration(target) +
+        (left === 0 ? '' : ' · sisa ' + duration(Math.ceil(left / 1000) * 1000));
+    for (const [index, value] of elapsed.entries()) {
+      liveButtons[index].lastElementChild.textContent = duration(value);
+    }
+  }
+
+  function renderReport() {
+    const report = checkpoint(run, time());
+    const total = sum(report.spent);
+    const target = sum(slides.map(s => s.target)) * 1000;
+    const over = report.spent.filter((ms, i) => ms > slides[i].target * 1000).length;
+    const unmeasured = report.spent.filter(ms => ms === 0).length;
+    lastReport = report;
+    byId('report-caption').textContent = over + ' slide lewat target · ' + unmeasured + ' slide belum punya waktu tercatat';
+    byId('actual-total').textContent = 'Total aktif ' + detail(total);
+    byId('target-total').textContent = 'Target sesi ' + duration(target);
+    const rows = slides.map((slide, index) => {
+      const actual = report.spent[index];
+      const row = el('tr');
+      if (actual > slide.target * 1000) row.className = 'over';
+      const name = el('th', (index + 1) + '. ' + slide.title);
+      name.scope = 'row';
+      row.append(name, el('td', duration(slide.target * 1000)), el('td', detail(actual)),
+                 el('td', stateText(actual, slide.target)));
+      return row;
+    });
+    byId('report-rows').replaceChildren(...rows);
+  }
+
+  function show(now = time()) {
+    byId('draft').hidden = !!run;
+    byId('live').hidden = !run || run.phase === 'finished';
+    byId('report').hidden = !run || run.phase !== 'finished';
+    if (!run) renderDraft();
+    else if (run.phase === 'finished') renderReport();
+    else drawLive(now);
+  }
+
+  function launch() {
+    if (!slides.length) return;
+    if (run && !window.confirm('Mulai latihan baru dan ganti rekap yang sedang tampil?')) return;
+    const now = time();
+    run = begin(slides.length, now);
+    lastReport = null;
+    persist(now);
+    show(now);
+    msg();
+    byId('toggle').focus();
+  }
+
+  function act(event, reason = '') {
+    if (!run) return;
+    const now = time();
+    const after = advance(run, event, now);
+    if (after === run) return;
+    const changedSlide = run.index !== after.index;
+    run = after;
+    persist(now);
+    if (changedSlide || run.phase === 'finished') {
+      show(now);
+    } else {
+      byId('timer-state').textContent = run.phase === 'running' ? 'Berjalan' : 'Dijeda';
+      byId('toggle').textContent = run.phase === 'running' ? 'Jeda' : 'Lanjutkan';
+      refresh(now);
+    }
+    msg(reason);
+    if (run.phase === 'finished') byId('download').focus();
+  }
+
+  byId('add').addEventListener('click', () => openEditor());
+  byId('edit').addEventListener('click', () => openEditor(selected));
+  byId('cancel').addEventListener('click', () => byId('editor').close());
+  byId('slide-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const error = byId('form-error');
+    try {
+      const slide = validateSlide({
+        title: byId('title').value, target: byId('seconds').valueAsNumber, script: byId('script').value
+      });
+      if (editorIndex === null) {
+        if (slides.length >= MAX_SLIDES) throw new Error('Jumlah slide sudah mencapai 24.');
+        slides.push(slide);
+        selected = slides.length - 1;
+      } else {
+        slides[editorIndex] = slide;
+      }
+      byId('editor').close();
+      persist();
+      renderDraft();
+      msg('Slide disimpan.');
+    } catch (failure) {
+      error.textContent = failure.message;
+      error.hidden = false;
+    }
+  });
+
+  byId('delete').addEventListener('click', () => {
+    if (editorIndex === null || !window.confirm('Hapus slide yang sedang disunting?')) return;
+    slides.splice(editorIndex, 1);
+    selected = Math.max(0, Math.min(editorIndex, slides.length - 1));
+    byId('editor').close();
+    persist();
+    renderDraft();
+    msg('Slide dihapus.');
+    byId(slides.length ? 'edit' : 'add').focus();
+  });
+
+  byId('demo').addEventListener('click', () => {
+    if (run || (slides.length && !window.confirm('Ganti susunan slide dengan contoh fiktif?'))) return;
+    slides = eg.map(slide => ({ ...slide }));
+    selected = 0;
+    persist();
+    renderDraft();
+    msg('Contoh fiktif dimuat.');
+  });
+  byId('start').addEventListener('click', launch);
+  byId('repeat').addEventListener('click', launch);
+  byId('toggle').addEventListener('click', () => {
+    if (!run) return;
+    act({ type: run.phase === 'running' ? 'pause' : 'resume' });
+  });
+  for (const [id, offset] of [['previous', -1], ['next', 1]]) {
+    byId(id).addEventListener('click', () => {
+      if (!run) return;
+      act({ type: 'move', index: run.index + offset });
+      if (byId(id).disabled) byId('toggle').focus();
+    });
+  }
+  byId('finish').addEventListener('click', () => act({ type: 'finish' }));
+  byId('edit-plan').addEventListener('click', () => {
+    if (!window.confirm('Kembali mengedit naskah dan hapus rekap ini?')) return;
+    run = null;
+    lastReport = null;
+    persist();
+    show();
+    msg('Naskah bisa diedit lagi.');
+    byId('edit').focus();
+  });
+
+  byId('download').addEventListener('click', () => {
+    if (!lastReport) return;
+    try {
+      if (reportUrl) URL.revokeObjectURL(reportUrl);
+      reportUrl = URL.createObjectURL(new Blob(['\uFEFF', csv(slides, lastReport)], { type: 'text/csv;charset=utf-8' }));
+      const a = el('a');
+      a.href = reportUrl;
+      a.download = 'temposlide-rekap.csv';
+      a.click();
+      msg('CSV rekap siap diunduh.');
+    } catch {
+      msg('CSV gagal dibuat. Coba unduh ulang.', 'warning');
+    }
+  });
+
+  function pauseOnHide() {
+    if (run?.phase === 'running') {
+      act({ type: 'pause' }, 'Latihan dijeda ketika halaman disembunyikan. Klik Lanjutkan saat siap.');
+    }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') pauseOnHide();
+  });
+  window.addEventListener('pagehide', pauseOnHide);
+  window.setInterval(() => {
+    if (run?.phase !== 'running') return;
+    const now = time();
+    if (document.visibilityState === 'hidden') {
+      pauseOnHide();
+      return;
+    }
+    refresh(now);
+    if (now >= saveAfter) persist(now);
+  }, 125);
+
+  try {
+    lastStorage = localStorage.getItem(storageKey);
+    if (lastStorage) {
+      const restored = readSaved(JSON.parse(lastStorage));
+      slides = restored.slides;
+      if (restored.run) {
+        run = recover(restored.run, time());
+        if (run.phase === 'paused') msg('Latihan dipulihkan dalam keadaan dijeda. Klik Lanjutkan saat siap.');
+      }
+    }
+  } catch {
+    msg('Simpanan browser tidak dapat dibaca. Buat slide atau muat contoh untuk memulai.', 'warning');
+  }
+  show();
+})();
+  </script>
+</body>
+</html>

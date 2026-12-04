@@ -1,0 +1,13 @@
+{
+  "name": "temposlide",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc && python3 -B build.py",
+    "check": "tsc && python3 -B build.py --check",
+    "test": "tsc && node --test tests/core.test.cjs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

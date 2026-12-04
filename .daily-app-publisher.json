@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "request_date": "2026-12-05",
+  "repository": "temposlide",
+  "payload_sha256": "b584e43cde481f373cb026927050801cb4c79e7d63282f9c35aff2a1e1cfd7da",
+  "source_repository": "Mavianza/daily-app-publisher",
+  "source_commit": "85fee5b536298432391abfe5f1fcdee55479963c",
+  "source_run_url": "https://github.com/Mavianza/daily-app-publisher/actions/runs/47389779906",
+  "published_at": "2026-12-04T17:42:10.999510+00:00"
+}
